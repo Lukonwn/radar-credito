@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b14">
+  <title>Fale pelo WhatsApp</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-0: #060b14;
+      --bg-1: #0a1726;
+      --green-0: #00c853;
+      --green-1: #25d366;
+      --green-2: #1fe08a;
+      --ink: #04150c;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(60% 50% at 50% 0%, rgba(37, 211, 102, 0.14), transparent 60%),
+        radial-gradient(80% 60% at 50% 100%, rgba(0, 200, 83, 0.10), transparent 65%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* subtle floating particles in the background */
+    .bg-fx {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bg-fx span {
+      position: absolute;
+      bottom: -10%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(37, 211, 102, 0.55);
+      box-shadow: 0 0 8px rgba(37, 211, 102, 0.8);
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) translateX(0); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(-110vh) translateX(var(--drift, 20px)); opacity: 0; }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 400px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      color: rgba(230, 255, 240, 0.65);
+      font-size: 13px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .headline {
+      color: #eafff2;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .subtext {
+      color: rgba(230, 255, 240, 0.55);
+      font-size: 14.5px;
+      margin: -6px 0 6px;
+      line-height: 1.5;
+    }
+
+    .whatsapp {
+      --ring: rgba(37, 211, 102, 0.55);
+      position: relative;
+      width: 100%;
+      min-height: 64px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 26px;
+      border: 1px solid rgba(220, 255, 235, 0.9);
+      border-radius: 18px;
+      background: linear-gradient(110deg, var(--green-0), var(--green-1) 55%, var(--green-2));
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow:
+        0 0 14px rgba(0, 255, 112, 0.65),
+        0 0 32px rgba(0, 255, 112, 0.4),
+        0 10px 30px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      animation: neonPulse 2.2s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      isolation: isolate;
+      overflow: hidden;
+    }
+    .whatsapp::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 20px;
+      padding: 2px;
+      background: linear-gradient(120deg, rgba(255,255,255,0.55), transparent 40%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    .whatsapp:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .whatsapp:active { transform: scale(.97) translateY(0); }
+    .whatsapp:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+    .whatsapp svg { width: 27px; height: 27px; flex: 0 0 auto; fill: currentColor; }
+
+    @keyframes neonPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 12px rgba(0, 255, 112, 0.5),
+          0 0 26px rgba(0, 255, 112, 0.3),
+          0 10px 30px rgba(0, 0, 0, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+      50% {
+        box-shadow:
+          0 0 20px rgba(0, 255, 112, 0.95),
+          0 0 46px rgba(0, 255, 112, 0.6),
+          0 10px 30px rgba(0, 0, 0, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+    }
+
+    .microcopy {
+      color: rgba(230, 255, 240, 0.4);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .whatsapp { animation: none; }
+      .bg-fx span { animation: none; opacity: 0; }
+    }
+  </style>
+
+  <script>
+    // Pixels mantidos; carregamento condicionado ao consentimento já registrado.
+    function loadPixels() {
+      if (window.netxPixelsLoaded) return;
+      window.netxPixelsLoaded = true;
+
+      !function(f,b,e,v,n,t,s){
+        if(f.fbq)return;
+        n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;
+        n.push=n; n.loaded=!0; n.version='2.0'; n.queue=[];
+        t=b.createElement(e); t.async=!0; t.src=v;
+        s=b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t,s);
+      }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init','2035882430423338');
+      fbq('track','PageView');
+
+      !function(w,d,t){
+        w.TiktokAnalyticsObject=t;
+        var ttq=w[t]=w[t]||[];
+        ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
+        ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};
+        for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);
+        ttq.load=function(e,n){
+          var r="https://analytics.tiktok.com/i18n/pixel/events.js";
+          ttq._i=ttq._i||{}; ttq._i[e]=[]; ttq._i[e]._u=r;
+          ttq._t=ttq._t||{}; ttq._t[e]=+new Date;
+          ttq._o=ttq._o||{}; ttq._o[e]=n||{};
+          n=d.createElement("script"); n.type="text/javascript"; n.async=true;
+          n.src=r+"?sdkid="+e+"&lib="+t;
+          e=d.getElementsByTagName("script")[0]; e.parentNode.insertBefore(n,e);
+        };
+        ttq.load('DC2A2GBC77UDGJAO05I0');
+        ttq.page();
+      }(window,document,'ttq');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      if (localStorage.getItem('netx_analytics_consent') === 'granted') loadPixels();
+
+      document.getElementById('whatsapp-cta').addEventListener('click', function () {
+        if (localStorage.getItem('netx_analytics_consent') === 'granted') {
+          if (typeof window.fbq === 'function') window.fbq('track', 'Contact');
+          if (window.ttq && typeof window.ttq.track === 'function') window.ttq.track('Contact');
+        }
+      });
+
+      // partículas de fundo (puramente decorativo)
+      var fx = document.querySelector('.bg-fx');
+      if (fx) {
+        var count = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 18;
+        for (var i = 0; i < count; i++) {
+          var s = document.createElement('span');
+          var left = Math.random() * 100;
+          var duration = 6 + Math.random() * 8;
+          var delay = Math.random() * 10;
+          var drift = (Math.random() * 60 - 30) + 'px';
+          s.style.left = left + '%';
+          s.style.setProperty('--drift', drift);
+          s.style.animationDuration = duration + 's';
+          s.style.animationDelay = delay + 's';
+          s.style.opacity = (0.2 + Math.random() * 0.5).toFixed(2);
+          fx.appendChild(s);
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="bg-fx" aria-hidden="true"></div>
+
+  <div class="card">
+    <span class="eyebrow">Atendimento rápido</span>
+    <h1 class="headline">Fale com a gente agora pelo WhatsApp</h1>
+    <p class="subtext">Resposta rápida, sem formulário e sem espera.</p>
+
+    <!-- Substitua 55DDDNÚMERO pelo telefone com DDI + DDD, somente números. -->
+    <a class="whatsapp" id="whatsapp-cta"
+       href="https://wa.me/5511976016948"
+       target="_blank" rel="noopener noreferrer"
+       aria-label="Falar pelo WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.52 3.48A11.87 11.87 0 0 0 12.05 0C5.5 0 .17 5.32.16 11.87c0 2.09.55 4.13 1.6 5.93L0 24l6.36-1.67a11.94 11.94 0 0 0 5.68 1.44h.01c6.55 0 11.88-5.33 11.89-11.88a11.8 11.8 0 0 0-3.42-8.41ZM12.05 21.75a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.77.99 1.01-3.68-.24-.38a9.86 9.86 0 0 1-1.52-5.22c0-5.48 4.46-9.94 9.94-9.94a9.87 9.87 0 0 1 7.04 2.92 9.87 9.87 0 0 1 2.91 7.05c0 5.48-4.46 9.94-9.97 9.94Zm5.46-7.44c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.3 1.27.48 1.7.62.71.23 1.36.2 1.87.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.08-.12-.27-.2-.57-.35Z"/>
+      </svg>
+      <span>FALAR PELO WHATSAPP</span>
+    </a>
+
+    <span class="microcopy">Você será direcionado para o WhatsApp</span>
+  </div>
+</body>
+</html>
